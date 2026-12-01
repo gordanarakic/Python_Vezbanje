@@ -6,13 +6,14 @@ from zoneinfo import ZoneInfo
 import psycopg
 import polars as pl
 from abc import ABC, abstractmethod
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 logger=logging.getLogger(__name__)
 
-HOST="localhost"
-PORT=5432
-USER="postgres"
-DBNAME="monitoring"
+
 
 '''Logging'''
 def podesi_loggovanje():
@@ -266,7 +267,7 @@ class AnalizaUredjajaBaza:
             self.baza.ispis_upita(cur.fetchall())
 
     def prosek_cpu_po_lokaciji(self):
-        upit="""select d.location,AVG(m.value) as prosecno_opterecenje
+        upit="""select d.location,ROUND(AVG(m.value),2) as prosecno_opterecenje
         from devices d
         left JOIN measurements m on m.device_id=d.device_id and m.metric_name LIKE 'cpu%'
         GROUP BY d.location"""
@@ -336,15 +337,15 @@ class PokreniBazu(IzborPokretanja):
 #====KONEKCIJA SA BAZOM====
 class Baza:
     def __init__(self):
-        self.host=HOST
-        self.user=USER
-        self.dbname=DBNAME
-        self.port=PORT
+        self.host=os.getenv("HOST")
+        self.user=os.getenv("USER")
+        self.dbname=os.getenv("DBNAME")
+        self.port=os.getenv("PORT")
+        self.password=os.getenv("PASSWORD")
 
     def povezivanje_sa_bazom(self):
-        lozinka=input("Unesite lozinku: ")
         try:
-            conn=psycopg.connect(host=self.host,user=self.user, dbname=self.dbname,port=self.port, password=lozinka)
+            conn=psycopg.connect(host=self.host,user=self.user, dbname=self.dbname,port=self.port, password=self.password)
         except psycopg.OperationalError as e:
             logger.error("Povezivanje sa bazom nije uspelo")
             return None
