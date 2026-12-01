@@ -1,0 +1,16 @@
+services:
+    baza:
+      image: postgres:19
+      container_name: baza
+      environment:
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: lozinka123
+        POSTGRES_DB: monitoring
+      ports:
+        - "5431:5432"
+      volumes:
+        - podaci_baze:/var/lib/postgresql
+        - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  podaci_baze:
