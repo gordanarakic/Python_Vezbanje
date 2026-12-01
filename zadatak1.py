@@ -121,8 +121,8 @@ def citanjeFajla(fajl):
 def ucitaj_prag():
     while True:
         try:
-            prag=float(input("Unesite prag kao broj izmedju 0 i 100: "))
-            if prag<0 or prag>100:
+            prag=float(input("Unesite prag kao broj izmedju 0 i 200: "))
+            if prag<0 or prag>200:
                 logger.error("Prag nije dobro unet")
                 print("Prag nije dobro unet! Probajte ponovo")
                 continue
