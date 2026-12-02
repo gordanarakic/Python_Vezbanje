@@ -12,8 +12,8 @@ Iz baze se prikazuje pregled svih uređaja, maksimalni cpu po uređaju, broj mer
 ## Baza u Dockeru
 PostgreSQL ne mora da se instalira na računar. Baza radi u Docker kontejneru, a sve što je potrebno da se napravi nalazi se u projektu:
 
-docker-compose.yml opisuje kontejner: image postgres:19, port, promenljive okruženja i volume za podatke
-init.sql pravi tabele devices i measurements i puni ih podacima. Izvršava se automatski samo pri prvom pokretanju, kad je baza prazna.
+* docker-compose.yml opisuje kontejner: image postgres:19, port, promenljive okruženja i volume za podatke
+* init.sql pravi tabele devices i measurements i puni ih podacima. Izvršava se automatski samo pri prvom pokretanju, kad je baza prazna.
 
 Pokretanje: docker compose up -d
 
@@ -33,15 +33,15 @@ Ako se izabere polars ili baza , rezultati su odmah prikazani u fajlu rezultati.
 
 
 ## Ulazni podaci
--measurements_initial.csv
--measurements_edge_cases.csv
--measurements_initial 1.csv
--devices.csv
--JSON: measurements_initial.json
--paketi.txt
--Timestamp može da bude u obliku `2026-11-12T08:05:00Z` ili `1794470700`
--vezbe.py je pomoćni kod koji nije vezan za ovu platformu i ne treba da se pokreće
+- measurements_initial.csv
+- measurements_edge_cases.csv
+- measurements_initial 1.csv
+- devices.csv
+- JSON: measurements_initial.json
+- paketi.txt
+- Timestamp može da bude u obliku `2026-11-12T08:05:00Z` ili `1794470700`
+- vezbe.py je pomoćni kod koji nije vezan za ovu platformu i ne treba da se pokreće
 
 ## Izlaz
--rezultati se upisuju u rezultati.txt
--greške se upisuju u loger.log
+- rezultati se upisuju u rezultati.txt
+- greške se upisuju u loger.log
