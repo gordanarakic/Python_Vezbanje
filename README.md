@@ -1,6 +1,7 @@
 # Mini Data Monitoring Platform 
+Program analizira merenja mrežnih uređaja (rutera) i ispisuje izveštaj. Podaci se mogu obraditi na tri načina:
 
-Program omogućava tri načina čitanja podataka iz nekog dokumenta. Jedan je korišćenjem Python koda gde je omogućeno primanje csv i json formata dokumenta. Drugi način je korišćenjem DataFrame Polarsa, a treći upitima iz baze PostgreSQL.
+Jedan je korišćenjem Python koda gde je omogućeno primanje csv i json formata dokumenta. Drugi način je korišćenjem DataFrame Polarsa, a treći upitima iz baze PostgreSQL.
 
 U pythonu, ako je unet dokument sa lošim podacima ili koji ne postoji, tada se program prekida. Ako su podaci validni, ispisuje se to korisniku i traži mu se da unese prag za ispitivanje prekoračenja uređaja. U fajlu rezultati.txt ispisuje se tabela uređaja, broj njihovih merenja za unetu metriku, prosek vrednosti po uređaju za tu metriku kao i maksimalno izmerena vrednost. Takođe i broj uređaja koji su prekoračili zadati prag.
 
@@ -8,15 +9,28 @@ U polarsu se prikazuju isti rezultati kao u pythonu.
 
 Iz baze se prikazuje pregled svih uređaja, maksimalni cpu po uređaju, broj merenja po satu, uređaji koji nemaju nijedno merenje i prosečno izmeren cpu po lokaciji.
 
+## Baza u Dockeru
+PostgreSQL ne mora da se instalira na računar. Baza radi u Docker kontejneru, a sve što je potrebno da se napravi nalazi se u projektu:
+
+docker-compose.yml opisuje kontejner: image postgres:19, port, promenljive okruženja i volume za podatke
+init.sql pravi tabele devices i measurements i puni ih podacima. Izvršava se automatski samo pri prvom pokretanju, kad je baza prazna.
+
+Pokretanje: docker compose up -d
+
+Pri prvom pokretanju Docker preuzima postgres image, pravi bazu monitoring i izvršava init.sql.
+
+Podešavanja za bazu se nalaze u .env i čita ih docker-compose.yml
+
 
 ## Pokretanje
+Pokreće se kodom python -m monitoring.py
+
 Pri pokretanju bira se način obrade podataka (python/polars/baza).
 
 Ako se izabere python, korisnik treba da unese prag za prekoračenje, nakon čega rezultate može da vidi u fajlu rezultati.txt, a ako se desila neka greška u loger.log
 
-Ako se izabere polars, rezultati su odmah prikazani u fajlu rezultati.txt
+Ako se izabere polars ili baza , rezultati su odmah prikazani u fajlu rezultati.txt
 
-Ako se izabere baza, unosi se šifra kako bi joj se pristupilo (Shi1mari*), nakon čega su rezultati takođe u fajlu rezultati.txt
 
 ## Ulazni podaci
 -measurements_initial.csv
