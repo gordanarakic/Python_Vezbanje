@@ -6,19 +6,11 @@ from monitoring.logovanje import logger
 load_dotenv()
 
 
-class Baza:
-    def __init__(self):
-        self.host=os.getenv("HOST")
-        self.user=os.getenv("USER")
-        self.dbname=os.getenv("DBNAME")
-        self.port=os.getenv("PORT")
-        self.password=os.getenv("PASSWORD")
-
-    def povezivanje_sa_bazom(self):
-        try:
-            conn=psycopg.connect(host=self.host,user=self.user, dbname=self.dbname,port=self.port, password=self.password)
-        except psycopg.OperationalError as e:
-            logger.error("Povezivanje sa bazom nije uspelo")
-            return None
-        logger.info("Povezano sa bazom")
-        return conn
+def povezivanje_sa_bazom():
+    try:
+        conn=psycopg.connect(host=os.getenv("DB_HOST"),user=os.getenv("DB_USER"), dbname=os.getenv("DB_NAME"),port=os.getenv("DB_PORT"), password=os.getenv("DB_PASSWORD"))
+    except psycopg.OperationalError as e:
+        logger.error("Povezivanje sa bazom nije uspelo")
+        return None
+    logger.info("Povezano sa bazom")
+    return conn

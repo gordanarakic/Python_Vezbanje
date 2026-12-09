@@ -16,7 +16,7 @@ class CitanjeCSVFajla(CitanjeFajla):
 
     def citanje(self):
         try:
-            with open(self.fajl) as csvfile:
+            with open(self.fajl,encoding="utf-8") as csvfile:
                 citac=csv.reader(csvfile)
                 next(citac)
                 merenja=list(citac)
@@ -29,7 +29,7 @@ class CitanjeJSONFajla(CitanjeFajla):
 
     def citanje(self):
         try:
-            with open(self.fajl,'r') as jsonFile:
+            with open(self.fajl,'r',encoding="utf-8") as jsonFile:
                 nova_lista=json.load(jsonFile)
                 merenja=list()
                 for i in nova_lista:
@@ -46,7 +46,7 @@ class CitanjePolarsFajla(CitanjeFajla):
 
     def citanje(self):
         try:
-            df=pl.read_csv(self.fajl)
+            df=pl.read_csv(self.fajl,encoding="utf-8")
             return df
         except FileNotFoundError:
             logger.error(f"Fajl {self.fajl} nije nadjen!")

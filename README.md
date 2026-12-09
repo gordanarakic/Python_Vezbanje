@@ -23,7 +23,7 @@ Podešavanja za bazu se nalaze u .env i čita ih docker-compose.yml
 
 
 ## Pokretanje
-Pokreće se kodom python -m monitoring.py
+Pokreće se kodom python -m monitoring.main
 
 Pri pokretanju bira se način obrade podataka (python/polars/baza).
 

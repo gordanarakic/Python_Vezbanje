@@ -1,5 +1,5 @@
 import polars as pl
-from monitoring.ispis import ispisUFajlBaza
+from monitoring.ispis import IspisUFajl
 
 
 class AnalizaUredjaja:
@@ -12,7 +12,7 @@ class AnalizaUredjaja:
             uredjaji.add(i[0])
         lista_uredjaja=sorted(list(uredjaji))
 
-        glavna_lista=[]
+        glavna_lista=[["uredjaji","merenja","prosek","max"]]
         
         for ur in lista_uredjaja:
             v=[]
@@ -31,19 +31,12 @@ class AnalizaUredjaja:
                 set_prekoracenja.add(i[0])
         return set_prekoracenja
 
-class AnalizaUredjajaPolars:
-    def izvestaj(self,df):
-        df1=df.group_by("device_id").agg(
-                pl.col("device_id").count().alias("broj_merenja"),
-                pl.col("value").mean().alias("prosek"),
-                pl.col("value").max().alias("najveci")
-            )
-        return df1
+
 
 class AnalizaUredjajaBaza:
-    baza=ispisUFajlBaza("rezultati/rezultati.txt")
+    baza=IspisUFajl("rezultati.txt")
     def __init__(self,conn):
-        self.conn=conn
+        self.conn=conn 
 
     def pregled_uredjaja(self):
         upit="""select d.device_id,d.name,d.location,d.device_type,count(m.id) as broj_merenja
@@ -100,7 +93,16 @@ class AnalizaUredjajaBaza:
             cur.execute(upit)
             self.baza.ispis_upita(cur.fetchall())
 
-class FiltrirajePolars:
-    def filtriranje_polars(self,df,metrika):
-        df2=df.filter(pl.col("metric_name").str.contains(metrika))
-        return df2
+
+def filtriranje_polars(df,metrika):
+    df2=df.filter(pl.col("metric_name").str.contains(metrika))
+    return df2
+
+
+def izvestaj_polars(df):
+    df1=df.group_by("device_id").agg(
+            pl.col("device_id").count().alias("broj_merenja"),
+            pl.col("value").mean().alias("prosek"),
+            pl.col("value").max().alias("najveci")
+            )
+    return df1
