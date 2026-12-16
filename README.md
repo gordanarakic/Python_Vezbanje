@@ -31,6 +31,10 @@ Ako se izabere python, korisnik treba da unese prag za prekoračenje, nakon čeg
 
 Ako se izabere polars ili baza , rezultati su odmah prikazani u fajlu rezultati.txt
 
+## Testovi
+Napravljeni su testovi za analizu metrika, učitavanje csv i json fajlova i za konverziju datuma
+
+Testovi se pokreću komandom pytest -v
 
 ## Ulazni podaci
 - measurements_initial.csv

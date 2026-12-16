@@ -2,3 +2,4 @@
 .venv/
 rezultati/
 __pycache__/
+.pytest_cache/
