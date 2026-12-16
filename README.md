@@ -3,11 +3,13 @@ Program analizira merenja mrežnih uređaja (rutera) i ispisuje izveštaj. Podac
 
 Jedan je korišćenjem Python koda gde je omogućeno primanje csv i json formata dokumenta. Drugi način je korišćenjem DataFrame Polarsa, a treći upitima iz baze PostgreSQL.
 
-U pythonu, ako je unet dokument sa lošim podacima ili koji ne postoji, tada se program prekida. Ako su podaci validni, ispisuje se to korisniku i traži mu se da unese prag za ispitivanje prekoračenja uređaja. U fajlu rezultati.txt ispisuje se tabela uređaja, broj njihovih merenja za unetu metriku, prosek vrednosti po uređaju za tu metriku kao i maksimalno izmerena vrednost. Takođe i broj uređaja koji su prekoračili zadati prag.
+U pythonu ako su podaci validni, ispisuje se to korisniku i traži mu se da unese prag za ispitivanje prekoračenja uređaja. U fajlu rezultati.txt ispisuje se tabela uređaja, broj njihovih merenja za unetu metriku, prosek vrednosti po uređaju za tu metriku kao i maksimalno izmerena vrednost. Takođe i broj uređaja koji su prekoračili zadati prag.
 
 U polarsu se prikazuju isti rezultati kao u pythonu.
 
 Iz baze se prikazuje pregled svih uređaja, maksimalni cpu po uređaju, broj merenja po satu, uređaji koji nemaju nijedno merenje i prosečno izmeren cpu po lokaciji.
+
+Za podatke sa lošim vrednostima vrši se validacija pa se loši redovi izbacuju i u loggeru se vidi koji red je izbačen i zbog čega
 
 ## Baza u Dockeru
 PostgreSQL ne mora da se instalira na računar. Baza radi u Docker kontejneru, a sve što je potrebno da se napravi nalazi se u projektu:
@@ -30,6 +32,7 @@ Pri pokretanju bira se način obrade podataka (python/polars/baza).
 Ako se izabere python, korisnik treba da unese prag za prekoračenje, nakon čega rezultate može da vidi u fajlu rezultati.txt, a ako se desila neka greška u loger.log
 
 Ako se izabere polars ili baza , rezultati su odmah prikazani u fajlu rezultati.txt
+
 
 ## Testovi
 Napravljeni su testovi za analizu metrika, učitavanje csv i json fajlova i za konverziju datuma

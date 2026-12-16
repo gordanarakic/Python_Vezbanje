@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from monitoring.citanje import citanjeFajla
 from monitoring.konverzija import konverzija_datuma
-from monitoring.provera import provera_ispravnosti
+from monitoring.provera import validiraj
 from monitoring.logovanje import logger
 from monitoring.ulaz import ucitaj_prag
 from monitoring.analiza import AnalizaUredjaja, AnalizaUredjajaBaza, filtriranje_polars,izvestaj_polars
@@ -26,11 +26,10 @@ class PokreniPython(IzborPokretanja):
         if merenja is None:
             return
         merenja=konverzija_datuma(merenja,self.zona)
-        if provera_ispravnosti(merenja)==True:
-            logger.error("Podaci nisu ispravni")
-            return
-        else:
-            print("Podaci su ispravni!")
+        ispravni,odbaceni=validiraj(merenja)
+        merenja=ispravni
+        for key,value in odbaceni.items():
+            logger.warning(f"Merenje {key} je odbaceno zbog: {value}")
         prag=ucitaj_prag()
         print(prag)
         glavna_lista=AnalizaUredjaja().metrike(merenja)

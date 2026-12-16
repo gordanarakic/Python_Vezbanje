@@ -5,7 +5,7 @@ def main():
     podesi_loggovanje()
 
     nacini = {
-        "python": PokreniPython("podaci/measurements_initial.csv", "Asia/Kolkata","cpu"),
+        "python": PokreniPython("podaci/measurements_edge_cases.csv", "Europe/Belgrade", "cpu"),
         "polars": PokreniPolars(),
         "baza":   PokreniBazu(),
     }
