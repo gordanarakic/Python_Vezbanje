@@ -1,15 +1,16 @@
 import polars as pl
 from monitoring.ispis import IspisUFajl
+from monitoring.model import Metrika, Measurement
 
 
 class AnalizaUredjaja:
-    def __init__(self,metrika='cpu'):
+    def __init__(self,metrika=Metrika.CPU_USAGE_PCT):
         self.metrika=metrika
 
     def metrike(self,merenja):
         uredjaji=set()
         for i in merenja:
-            uredjaji.add(i[0])
+            uredjaji.add(i.device_id)
         lista_uredjaja=sorted(list(uredjaji))
 
         glavna_lista=[["uredjaji","merenja","prosek","max"]]
@@ -17,8 +18,8 @@ class AnalizaUredjaja:
         for ur in lista_uredjaja:
             v=[]
             for i in merenja:
-                if i[0]==ur and i[2].startswith(self.metrika):
-                    v.append(float(i[3]))
+                if i.device_id==ur and i.metric==self.metrika:
+                    v.append(float(i.value))
             if v==[]:
                 continue
             glavna_lista.append([ur,len(v),round(sum(v)/len(v),2),max(v)])
@@ -27,8 +28,8 @@ class AnalizaUredjaja:
     def prekoraceni_uredjaji(self,prag,merenja):
         set_prekoracenja=set()
         for i in merenja:
-            if i[2].startswith(self.metrika) and float(i[3])>prag:
-                set_prekoracenja.add(i[0])
+            if i.metric==self.metrika and i.value>prag:
+                set_prekoracenja.add(i.device_id)
         return set_prekoracenja
 
 
@@ -95,7 +96,7 @@ class AnalizaUredjajaBaza:
 
 
 def filtriranje_polars(df,metrika):
-    df2=df.filter(pl.col("metric_name").str.contains(metrika))
+    df2=df.filter(pl.col("metric_name")==metrika.value)
     return df2
 
 

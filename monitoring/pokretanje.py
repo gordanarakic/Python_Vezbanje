@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from monitoring.citanje import citanjeFajla
-from monitoring.konverzija import konverzija_datuma
 from monitoring.provera import validiraj
 from monitoring.logovanje import logger
 from monitoring.ulaz import ucitaj_prag
@@ -8,6 +7,8 @@ from monitoring.analiza import AnalizaUredjaja, AnalizaUredjajaBaza, filtriranje
 from monitoring.ispis import IspisUFajl
 from monitoring.baza import povezivanje_sa_bazom
 from monitoring.citanje import CitanjePolarsFajla
+from monitoring.model import Metrika, Measurement
+
 
 
 class IzborPokretanja(ABC):
@@ -16,34 +17,30 @@ class IzborPokretanja(ABC):
         pass
 
 class PokreniPython(IzborPokretanja):
-    def __init__(self,fajl,zona,metrika):
+    def __init__(self,fajl,metrika):
         self.fajl=fajl
-        self.zona=zona
         self.metrika=metrika
 
     def pokreni(self):
         merenja=citanjeFajla(self.fajl)
         if merenja is None:
             return
-        merenja=konverzija_datuma(merenja,self.zona)
         ispravni,odbaceni=validiraj(merenja)
-        merenja=ispravni
         for key,value in odbaceni.items():
             logger.warning(f"Merenje {key} je odbaceno zbog: {value}")
         prag=ucitaj_prag()
-        print(prag)
-        glavna_lista=AnalizaUredjaja().metrike(merenja)
-        prekoracenja=AnalizaUredjaja().prekoraceni_uredjaji(prag,merenja)
+        analiza=AnalizaUredjaja(self.metrika)
+        glavna_lista=analiza.metrike(ispravni)
+        prekoracenja=analiza.prekoraceni_uredjaji(prag,ispravni)
         ispis=IspisUFajl("rezultati.txt")
         ispis.ispisRezultataPython(glavna_lista,prekoracenja)   
-        ispis.ispisLosihMerenja(merenja)
 
 class PokreniPolars(IzborPokretanja):
     def pokreni(self):
         df=CitanjePolarsFajla("podaci/measurements_initial.csv").citanje()
         if df is None:
             return
-        df2=filtriranje_polars(df,"cpu")
+        df2=filtriranje_polars(df, Metrika.CPU_USAGE_PCT)
         IspisUFajl("rezultati.txt").ispisRezultataPolars(izvestaj_polars(df2))
 
 class PokreniBazu(IzborPokretanja):
@@ -52,8 +49,9 @@ class PokreniBazu(IzborPokretanja):
         if conn is None:
             return
         with conn:
-            AnalizaUredjajaBaza(conn).pregled_uredjaja()
-            AnalizaUredjajaBaza(conn).max_cpu_po_uredjaju()
-            AnalizaUredjajaBaza(conn).merenja_po_satu()
-            AnalizaUredjajaBaza(conn).uredjaji_bez_merenja()
-            AnalizaUredjajaBaza(conn).prosek_cpu_po_lokaciji()
+            analiza=AnalizaUredjajaBaza(conn)
+            analiza.pregled_uredjaja()
+            analiza.max_cpu_po_uredjaju()
+            analiza.merenja_po_satu()
+            analiza.uredjaji_bez_merenja()
+            analiza.prosek_cpu_po_lokaciji()

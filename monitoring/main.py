@@ -1,11 +1,12 @@
 from monitoring.logovanje import podesi_loggovanje
 from monitoring.pokretanje import PokreniPython, PokreniPolars, PokreniBazu
+from monitoring.model import Metrika
 
 def main():
     podesi_loggovanje()
 
     nacini = {
-        "python": PokreniPython("podaci/measurements_edge_cases.csv", "Europe/Belgrade", "cpu"),
+        "python": PokreniPython("podaci/measurements_initial.csv", Metrika.CPU_USAGE_PCT),
         "polars": PokreniPolars(),
         "baza":   PokreniBazu(),
     }

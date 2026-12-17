@@ -1,5 +1,5 @@
 from dateutil.parser import parse
-
+from monitoring.model import Metrika, Measurement
 
 def validiraj(merenja):
     ispravni=[]
@@ -11,7 +11,7 @@ def validiraj(merenja):
         ingress=provera_ingress(i)
         value=provera_value(i)
         if provera is None and datum is None and cpu is None and ingress is None and value is None:
-            ispravni.append(i)
+            ispravni.append(Measurement.from_row(i))
         else:
             if provera is not None:
                 odbaceni[f"{i}"]=provera
@@ -27,8 +27,8 @@ def validiraj(merenja):
     brisanje=[]
     for i in ispravni:
         for j in ispravni[brojac:]:
-            if i[0]==j[0] and i[1]==j[1] and i[2]==j[2]:
-                if i[3]==j[3]:
+            if i.identitet==j.identitet:
+                if i.value==j.value:
                     odbaceni[f"{j}"]="Duplikat merenja"
                     brisanje.append(j)
                 else:
@@ -54,6 +54,8 @@ def provera_praznina(red):
 
 
 def provera_datuma(red):
+    if str(red[1]).isdigit():
+        return None
     try:
         datum = red[1]
         datum=parse(datum)
@@ -63,7 +65,7 @@ def provera_datuma(red):
 
 
 def provera_cpu(red):
-    if red[2].startswith("cpu"):
+    if red[2]==Metrika.CPU_USAGE_PCT.value:
         try:
             vrednost=float(red[3])
             if vrednost<0 or vrednost>100:
@@ -77,7 +79,7 @@ def provera_cpu(red):
 
 
 def provera_ingress(red):
-    if red[2].startswith("ingress"):
+    if red[2]==Metrika.INGRESS_MBPS.value:
         try:
             vrednost=float(red[3])
             if vrednost<0:
