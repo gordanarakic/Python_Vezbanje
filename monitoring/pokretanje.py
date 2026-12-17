@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from monitoring.citanje import citanjeFajla
 from monitoring.provera import validiraj
 from monitoring.logovanje import logger
 from monitoring.ulaz import ucitaj_prag
@@ -7,7 +6,8 @@ from monitoring.analiza import AnalizaUredjaja, AnalizaUredjajaBaza, filtriranje
 from monitoring.ispis import IspisUFajl
 from monitoring.baza import povezivanje_sa_bazom
 from monitoring.citanje import CitanjePolarsFajla
-from monitoring.model import Metrika, Measurement
+from monitoring.model import Metrika
+from monitoring.izvori import izvor_za_fajl
 
 
 
@@ -22,11 +22,14 @@ class PokreniPython(IzborPokretanja):
         self.metrika=metrika
 
     def pokreni(self):
-        merenja=citanjeFajla(self.fajl)
-        if merenja is None:
-            return
+        izvor=izvor_za_fajl(self.fajl)
+        try:
+            merenja=izvor.load()
+        except FileNotFoundError:
+            logger.error(f"Fajl {self.fajl} nije nadjen!")
         ispravni,odbaceni=validiraj(merenja)
-        for key,value in odbaceni.items():
+        ukupno_odbaceni=odbaceni+izvor.odbaceni
+        for key,value in ukupno_odbaceni:
             logger.warning(f"Merenje {key} je odbaceno zbog: {value}")
         prag=ucitaj_prag()
         analiza=AnalizaUredjaja(self.metrika)

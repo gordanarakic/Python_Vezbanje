@@ -1,39 +1,32 @@
 from dateutil.parser import parse
-from monitoring.model import Metrika, Measurement
+from monitoring.model import Metrika
 
 def validiraj(merenja):
     ispravni=[]
-    odbaceni=dict()
+    odbaceni=[]
     for i in merenja:
-        provera=provera_praznina(i)
-        datum=provera_datuma(i)
         cpu=provera_cpu(i)
         ingress=provera_ingress(i)
-        value=provera_value(i)
-        if provera is None and datum is None and cpu is None and ingress is None and value is None:
-            ispravni.append(Measurement.from_row(i))
+        if cpu is None and ingress is None:
+            ispravni.append(i)
         else:
-            if provera is not None:
-                odbaceni[f"{i}"]=provera
-            if datum is not None:
-                odbaceni[f"{i}"]=datum
             if cpu is not None:
-                odbaceni[f"{i}"]=cpu
+                odbaceni.append((i, cpu))
             if ingress is not None:
-                odbaceni[f"{i}"]=ingress
-            if value is not None:
-                odbaceni[f"{i}"]=value
+                odbaceni.append((i, ingress))
+
     brojac=1
     brisanje=[]
     for i in ispravni:
         for j in ispravni[brojac:]:
             if i.identitet==j.identitet:
                 if i.value==j.value:
-                    odbaceni[f"{j}"]="Duplikat merenja"
+                    odbaceni.append((j, "Duplikat merenja"))
                     brisanje.append(j)
                 else:
-                    odbaceni[f"{i}"]="Duplikat merenja sa razlicitim vrednostima"
-                    odbaceni[f"{j}"]="Duplikat merenja sa razlicitim vrednostima"
+                    odbaceni.append((i, "Duplikat merenja sa razlicitim vrednostima"))
+                    odbaceni.append((j, "Duplikat merenja sa razlicitim vrednostima"))
+                    #odbaceni[f"{j}"]="Duplikat merenja sa razlicitim vrednostima"
                     brisanje.append(i)
                     brisanje.append(j)
                 
@@ -43,32 +36,50 @@ def validiraj(merenja):
     return ispravni, odbaceni
 
 
+def provera_reda(red):
+    provera=provera_praznina(red)
+    datum=provera_datuma(red)
+    value=provera_value(red)
+    if provera is None and datum is None and value is None:
+        return None
+    else:
+        if provera is not None:
+            return provera
+        if datum is not None:
+            return datum
+        if value is not None:
+            return value
+
+
+
 def provera_praznina(red):
-    if red[0]=="":
+    device_id, timestamp, metric, value = red
+    if device_id == "":
         return "Device id je prazan"
-    if red[2]=="":
+    if metric=="":
         return "Metrika je prazna"
-    if red[3]=="":
+    if value=="":
         return "Vrednost merenja je prazna"
     return None
 
 
 def provera_datuma(red):
-    if str(red[1]).isdigit():
+    device_id, timestamp, metric, value = red
+    if str(timestamp).isdigit():
         return None
     try:
-        datum = red[1]
+        datum = timestamp
         datum=parse(datum)
         return None
     except:
         return "Datum nije validan"
 
 
-def provera_cpu(red):
-    if red[2]==Metrika.CPU_USAGE_PCT.value:
+def provera_cpu(m):
+    
+    if m.metric==Metrika.CPU_USAGE_PCT:
         try:
-            vrednost=float(red[3])
-            if vrednost<0 or vrednost>100:
+            if m.value<0 or m.value>100:
                 return "Vrednost cpu merenja nije validna"
             else:
                 return None
@@ -78,11 +89,12 @@ def provera_cpu(red):
         return None
 
 
-def provera_ingress(red):
-    if red[2]==Metrika.INGRESS_MBPS.value:
+def provera_ingress(m):
+    
+    if m.metric==Metrika.INGRESS_MBPS:
         try:
-            vrednost=float(red[3])
-            if vrednost<0:
+          
+            if m.value<0:
                 return "Vrednost ingress merenja nije validna"
             else:
                 return None
@@ -93,8 +105,9 @@ def provera_ingress(red):
 
 
 def provera_value(red):
+    device_id, timestamp, metric, value = red
     try:
-        vrednost=float(red[3])
+        vrednost=float(value)
         return None
     except ValueError:
         return "Vrednost merenja nije broj"

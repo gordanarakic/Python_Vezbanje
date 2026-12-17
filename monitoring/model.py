@@ -19,6 +19,7 @@ def u_utc(tekst):
         datum = datum.astimezone(timezone.utc)
     return datum
 
+#Skracen zapis __init__ konstruktora za klasu Measurement, sa @dataclass dekoratorom.
 @dataclass(frozen=True)
 class Measurement:
     device_id: str
@@ -26,10 +27,12 @@ class Measurement:
     metric: Metrika
     value: float
 
+    #Ovo se tretira kao polje pa se poziva bez zagrade, npr. m.identitet, a ne m.identitet()
     @property
     def identitet(self):
         return (self.device_id, self.timestamp, self.metric)
 
+    #ovo je klasa metoda, pa se poziva preko klase, npr. Measurement.from_row(row), a ne preko instance
     @classmethod
     def from_row(cls, red):
         device_id=red[0]
@@ -37,3 +40,11 @@ class Measurement:
         metric=Metrika(red[2])
         value=float(red[3])
         return cls(device_id, timestamp, metric, value)
+
+    def __str__(self):
+        return str([
+            self.device_id,
+            self.timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            self.metric.value,
+            self.value,
+        ])

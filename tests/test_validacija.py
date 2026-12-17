@@ -1,4 +1,6 @@
 from monitoring.provera import provera_praznina, provera_datuma, provera_cpu, provera_ingress, provera_value,validiraj
+from monitoring.model import Metrika,Measurement
+from datetime import datetime,timezone
 
 def test_praznina_uredjaj():
     merenja = ['', '2023-01-01', 'cpu_usage_pct', 50]
@@ -21,12 +23,12 @@ def test_neispravan_datum():
     assert ispis == "Datum nije validan"
 
 def test_neispravan_cpu():
-    merenja = ['uredjaj1', '2023-01-01', 'cpu_usage_pct', 150]
+    merenja = Measurement('uredjaj1', datetime(2023, 1, 1, tzinfo=timezone.utc), Metrika.CPU_USAGE_PCT, 150.0)
     ispis=provera_cpu(merenja)
     assert ispis == "Vrednost cpu merenja nije validna"
 
 def test_neispravan_ingress():
-    merenja = ['uredjaj1', '2023-01-01', 'ingress_mbps', -10]
+    merenja = Measurement('uredjaj1', datetime(2023, 1, 1, tzinfo=timezone.utc), Metrika.INGRESS_MBPS, -10.0)
     ispis=provera_ingress(merenja)
     assert ispis == "Vrednost ingress merenja nije validna"
 
@@ -37,15 +39,15 @@ def test_neispravna_vrednost():
 
 def test_duplikati():
     merenja = [
-        ['uredjaj1', '2023-01-01', 'cpu_usage_pct', 50],
-        ['uredjaj1', '2023-01-01', 'cpu_usage_pct', 50],
-        ['uredjaj2', '2023-01-02', 'temperature_c', 70],
-        ['uredjaj2', '2023-01-02', 'temperature_c', 80]
+        Measurement('uredjaj1', datetime(2023,1,1,tzinfo=timezone.utc), Metrika.CPU_USAGE_PCT, 50),
+        Measurement('uredjaj1', datetime(2023,1,1,tzinfo=timezone.utc), Metrika.CPU_USAGE_PCT, 50),
+        Measurement('uredjaj2', datetime(2023,1,2,tzinfo=timezone.utc), Metrika.TEMPERATURE_C, 70),
+        Measurement('uredjaj2', datetime(2023,1,2,tzinfo=timezone.utc), Metrika.TEMPERATURE_C, 80)
     ]
     ispravni, odbaceni = validiraj(merenja)
     print("Ispravni:", ispravni)
     print("Odbaceni:", odbaceni)
     assert len(ispravni) == 1
     assert len(odbaceni) == 3
-    assert odbaceni[list(odbaceni.keys())[0]] == "Duplikat merenja"
-    assert odbaceni[list(odbaceni.keys())[1]] == "Duplikat merenja sa razlicitim vrednostima"
+    assert odbaceni[0][1] == "Duplikat merenja"
+    assert odbaceni[1][1] == "Duplikat merenja sa razlicitim vrednostima"
