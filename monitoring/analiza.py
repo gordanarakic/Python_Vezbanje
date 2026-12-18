@@ -1,11 +1,31 @@
 import polars as pl
 from monitoring.ispis import IspisUFajl
-from monitoring.model import Metrika, Measurement
+from monitoring.model import Metrika
+from dataclasses import dataclass
 
+@dataclass
+class RezultatAnalize:
+    glavna_lista:list
+    prekoracenja:set
+
+    def __str__(self):
+        ispis=""
+        for i in self.glavna_lista:
+            ruter,mera,prosek,max=i
+            ispis=ispis+f"{ruter}    {mera}      {prosek}    {max}\n"
+        ispis=ispis+f"Ruteri koji su prekoracili prag su:{self.prekoracenja}\n"
+        return ispis
 
 class AnalizaUredjaja:
-    def __init__(self,metrika=Metrika.CPU_USAGE_PCT):
+    def __init__(self,metrika=Metrika.CPU_USAGE_PCT,prag=None):
         self.metrika=metrika
+        self.prag=prag
+
+    def analiziraj(self,merenja):
+        glavna_lista=self.metrike(merenja)
+        prekoracenja=self.prekoraceni_uredjaji(self.prag,merenja)
+        return RezultatAnalize(glavna_lista,prekoracenja)
+
 
     def metrike(self,merenja):
         uredjaji=set()
@@ -94,16 +114,40 @@ class AnalizaUredjajaBaza:
             cur.execute(upit)
             self.baza.ispis_upita(cur.fetchall())
 
+class AnalizaUredjajaPolars:
+    def __init__(self,metrika):
+        self.metrika=metrika
 
-def filtriranje_polars(df,metrika):
-    df2=df.filter(pl.col("metric_name")==metrika.value)
-    return df2
+    def analiziraj(self,merenja):
+        df=dict()
+        lista_uredjaja=[]
+        lista_merenja=[]
+        lista_vrednosti=[]
+        for m in merenja:
+            lista_uredjaja.append(m.device_id)
+            lista_merenja.append(m.metric.value)
+            lista_vrednosti.append(m.value)
+        df["device_id"]=lista_uredjaja
+        df["metric_name"]=lista_merenja
+        df["value"]=lista_vrednosti
+        df=pl.DataFrame(df)
+        df1=self.filtriranje_polars(df)
+        df2=self.izvestaj_polars(df1)
+        return df2
 
 
-def izvestaj_polars(df):
-    df1=df.group_by("device_id").agg(
-            pl.col("device_id").count().alias("broj_merenja"),
-            pl.col("value").mean().alias("prosek"),
-            pl.col("value").max().alias("najveci")
-            )
-    return df1
+
+    def filtriranje_polars(self,df):
+        df2=df.filter(pl.col("metric_name")==self.metrika.value)
+        return df2
+
+
+    def izvestaj_polars(self,df):
+        df1=df.group_by("device_id").agg(
+                pl.col("device_id").count().alias("broj_merenja"),
+                pl.col("value").mean().alias("prosek"),
+                pl.col("value").max().alias("najveci")
+                )
+        return df1
+
+    

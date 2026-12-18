@@ -1,4 +1,4 @@
-from monitoring.analiza import AnalizaUredjaja, filtriranje_polars, izvestaj_polars
+from monitoring.analiza import AnalizaUredjaja,AnalizaUredjajaPolars
 import polars as pl
 from monitoring.model import Metrika,Measurement
 
@@ -81,7 +81,7 @@ def test_filtriranje_polars():
         "metric_name": ["cpu_usage_pct", "cpu_usage_pct", "temperature_c"],
         "value": [50, 70, 80]
     })
-    filtered_df=filtriranje_polars(df, Metrika.CPU_USAGE_PCT)
+    filtered_df=AnalizaUredjajaPolars(Metrika.CPU_USAGE_PCT).filtriranje_polars(df)
     assert filtered_df.shape[0] == 2
     assert filtered_df.shape[1] == 3
     assert all(filtered_df["metric_name"]==Metrika.CPU_USAGE_PCT.value)
@@ -92,7 +92,7 @@ def test_izvestaj_polars():
         "metric_name": ["cpu_usage_pct", "cpu_usage_pct", "cpu_usage_pct", "cpu_usage_pct"],
         "value": [50, 70, 80, 90]
     })
-    report_df=izvestaj_polars(df)
+    report_df=AnalizaUredjajaPolars(Metrika.CPU_USAGE_PCT.value).izvestaj_polars(df)
     assert report_df.shape[0] == 2
     assert report_df.shape[1] == 4
     assert report_df.columns == ["device_id", "broj_merenja", "prosek", "najveci"]

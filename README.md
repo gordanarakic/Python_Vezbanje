@@ -33,9 +33,23 @@ Ako se izabere python, korisnik treba da unese prag za prekoračenje, nakon čeg
 
 Ako se izabere polars ili baza , rezultati su odmah prikazani u fajlu rezultati.txt
 
+## Pravila kvaliteta
+Red se odbacuje ako:
+- je `device_id` ili `metric_name` prazan, ili metrika nije poznata
+- timestamp nije validan (datum bez zone smatra se UTC-om)
+- vrednost nije broj
+- `cpu_usage_pct` nije između 0 i 100
+- `ingress_mbps` je negativan
+
+Identitet merenja je `device_id + timestamp_utc + metric_name`:
+- isti identitet i ista vrednost → prvo merenje ostaje, ostala su duplikati
+- isti identitet i različite vrednosti → sva merenja se odbacuju kao konflikt
+
+Odbačeni redovi upisuju se u `rezultati/loger.log` sa razlogom. Program se ne prekida.
+
 
 ## Testovi
-Napravljeni su testovi za analizu metrika, učitavanje csv i json fajlova i za konverziju datuma
+Napravljeni su testovi za analizu metrika, učitavanje csv i json fajlova, validaciju loših podataka i konverziju datuma
 
 Testovi se pokreću komandom pytest -v
 

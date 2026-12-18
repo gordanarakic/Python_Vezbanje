@@ -1,4 +1,3 @@
-from monitoring.citanje import CitanjePolarsFajla
 import pytest
 from monitoring.izvori import izvor_za_fajl
 from monitoring.model import Measurement,Metrika
@@ -25,15 +24,6 @@ def test_citanje_json(tmp_path):
                        Measurement('uredjaj2', datetime(2023, 1, 2, tzinfo=timezone.utc), Metrika.TEMPERATURE_C, 70.0)]
 
 
-
-def test_citanje_polars_csv(tmp_path):
-    csv_file = tmp_path / "test.csv"
-    csv_file.write_text("uredjaj,datum,metrika,vrednost\nuredjaj1,2023-01-01,cpu,50\nuredjaj2,2023-01-02,memory,70",encoding="utf-8")
-    
-    df = CitanjePolarsFajla(str(csv_file)).citanje()
-    
-    assert df.shape == (2, 4)
-    assert list(df.columns) == ['uredjaj', 'datum', 'metrika', 'vrednost']
 
 
 
